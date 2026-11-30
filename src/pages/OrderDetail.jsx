@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { FiArrowLeft, FiCreditCard } from 'react-icons/fi'
+import { FiArrowLeft } from 'react-icons/fi'
 import { supabase } from '../lib/supabase'
 import { formatDate, formatPrice, getErrorMessage } from '../lib/format'
 import StatusBadge from '../components/ui/StatusBadge'
+import PaymentPanel from '../components/order/PaymentPanel'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import { PageSpinner } from '../components/ui/Spinner'
 import { EmptyState, ErrorState } from '../components/ui/States'
@@ -123,10 +124,7 @@ export default function OrderDetail() {
 
           {order.status === 'pending' && (
             <>
-              <button type="button" className="btn btn-primary mt-6 w-full" disabled title="QPay төлбөр удахгүй нэмэгдэнэ">
-                <FiCreditCard /> QPay-ээр төлөх
-              </button>
-              <p className="mt-2 text-center text-xs text-muted">Төлбөрийн систем удахгүй холбогдоно.</p>
+              <PaymentPanel order={order} onPaid={load} />
               <button type="button" className="btn btn-ghost mt-4 w-full" onClick={() => setConfirmOpen(true)}>
                 Захиалга цуцлах
               </button>

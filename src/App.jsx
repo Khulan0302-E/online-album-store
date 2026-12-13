@@ -16,6 +16,7 @@ import Profile from './pages/Profile'
 import UsedShop from './pages/UsedShop'
 import SellForm from './pages/SellForm'
 import MyListings from './pages/MyListings'
+import Messages from './pages/Messages'
 import NotFound from './pages/NotFound'
 
 import Login from './pages/auth/Login'
@@ -56,6 +57,8 @@ export default function App() {
           <Route path="sell" element={<SellForm />} />
           <Route path="sell/:id" element={<SellForm />} />
           <Route path="my-listings" element={<MyListings />} />
+          <Route path="messages" element={<Messages />} />
+          <Route path="messages/:id" element={<Messages />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

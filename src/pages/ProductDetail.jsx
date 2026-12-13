@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { FiEdit2, FiMinus, FiPlus, FiShoppingBag } from 'react-icons/fi'
+import { FiEdit2, FiMessageCircle, FiMinus, FiPlus, FiShoppingBag } from 'react-icons/fi'
 import { supabase } from '../lib/supabase'
 import { artistName, formatPrice, getErrorMessage, GRADE_LABELS, variantLabel, variantPrice } from '../lib/format'
 import { useAuth } from '../context/AuthContext'
@@ -90,6 +90,23 @@ export default function ProductDetail() {
     } finally {
       setAdding(false)
     }
+  }
+
+  const [contacting, setContacting] = useState(false)
+  const handleContact = async () => {
+    if (!user) {
+      toast('Зарагчид бичихийн тулд нэвтэрнэ үү')
+      navigate('/login', { state: { from: location } })
+      return
+    }
+    setContacting(true)
+    const { data, error: apiError } = await supabase.rpc('start_conversation', { p_product_id: product.id })
+    setContacting(false)
+    if (apiError) {
+      toast.error(getErrorMessage(apiError))
+      return
+    }
+    navigate(`/messages/${data}`)
   }
 
   if (loading) return <PageSpinner />
@@ -221,6 +238,17 @@ export default function ProductDetail() {
                 <FiEdit2 /> Зар засах
               </Link>
             </div>
+          ) : isUsed ? (
+            <div className="mt-8 space-y-3">
+              {variants.some(isAvailable) ? (
+                <button type="button" className="btn btn-primary" onClick={handleContact} disabled={contacting}>
+                  {contacting ? <Spinner className="h-4 w-4" /> : <FiMessageCircle />}
+                  Зарагчид бичих
+                </button>
+              ) : (
+                <p className="text-sm font-semibold text-red-600">Зарагдсан</p>
+              )}
+            </div>
           ) : (
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <div className="flex items-center rounded-full border border-line">
@@ -246,7 +274,7 @@ export default function ProductDetail() {
 
           {isUsed && (
             <p className="mt-4 text-xs text-muted">
-              Хуучин барааг Хөвөөгөөр дамжуулан худалдан авна. Төлбөр болон хүргэлтийг Хөвөө зохион байгуулна.
+              Хуучин барааг Хөвөө зардаггүй. Зарагчтай мессежээр холбогдож үнэ, төлбөр, хүлээлгэн өгөхөө өөрсдөө тохиролцоно. Барааг биечлэн шалгаж байж төлбөрөө хийхийг зөвлөж байна.
             </p>
           )}
 

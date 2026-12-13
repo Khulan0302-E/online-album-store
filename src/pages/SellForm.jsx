@@ -211,7 +211,7 @@ export default function SellForm() {
         <FiArrowLeft /> Миний зарууд
       </Link>
       <h1 className="text-3xl font-bold">{isEdit ? 'Зар засах' : 'Хуучин бараа зарах'}</h1>
-      <p className="mt-1 text-sm text-muted">Зар тань «Хуучин бараа» хэсэгт шууд нийтлэгдэнэ. Худалдан авалт, төлбөрийг Хөвөө зохион байгуулна.</p>
+      <p className="mt-1 text-sm text-muted">Зар тань «Хуучин бараа» хэсэгт шууд нийтлэгдэнэ. Сонирхсон хэрэглэгчид танд мессеж бичиж, та нартаа тохиролцоно.</p>
 
       <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-6">
         <section className="card space-y-5 p-6">
@@ -270,7 +270,7 @@ export default function SellForm() {
             <Field label="Үнэ (₮)" error={errors.price}>
               <input type="number" min="100" className="input" value={form.price} onChange={set('price')} />
             </Field>
-            <Field label="Тоо ширхэг" error={errors.stock} hint="0 болговол зар «Зарагдсан» болно">
+            <Field label="Тоо ширхэг" error={errors.stock} hint="Зарагдсаны дараа 0 болгоно">
               <input type="number" min="0" max="10" step="1" className="input" value={form.stock} onChange={set('stock')} />
             </Field>
           </div>

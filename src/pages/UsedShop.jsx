@@ -108,7 +108,7 @@ export default function UsedShop() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-soft">Хэрэглэгчдийн зар</p>
           <h1 className="mt-2 text-3xl font-bold">Хуучин бараа</h1>
-          <p className="mt-1 text-sm text-muted">Пянз цуглуулагчид болон фенүүдийн зарж буй хуучин пянз, мерч</p>
+          <p className="mt-1 text-sm text-muted">Пянз цуглуулагчид болон фенүүдийн зарж буй хуучин пянз, мерч. Сонирхсон зарынхаа зарагчид шууд мессеж бичээрэй.</p>
         </div>
         <Link to="/sell" className="btn btn-primary self-start sm:self-auto">
           <FiPlus /> Зар оруулах

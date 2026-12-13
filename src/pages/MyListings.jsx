@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { FiEdit2, FiPlus, FiTag, FiTrash2 } from 'react-icons/fi'
+import { FiCheckCircle, FiEdit2, FiMessageCircle, FiPlus, FiTag, FiTrash2 } from 'react-icons/fi'
 import { supabase } from '../lib/supabase'
 import { artistName, formatDate, formatPrice, getErrorMessage, GRADE_LABELS } from '../lib/format'
 import { useAuth } from '../context/AuthContext'
@@ -10,8 +10,12 @@ import ConfirmDialog from '../components/ui/ConfirmDialog'
 import { PageSpinner } from '../components/ui/Spinner'
 import { EmptyState, ErrorState } from '../components/ui/States'
 
+function stockOf(product) {
+  return product.product_variants.reduce((sum, v) => sum + (v.stock ?? 0), 0)
+}
+
 function listingStatus(product) {
-  const stock = product.product_variants.reduce((sum, v) => sum + (v.stock ?? 0), 0)
+  const stock = stockOf(product)
   if (!product.is_active) return { label: 'Нуугдсан', className: 'bg-line text-muted' }
   if (stock === 0) return { label: 'Зарагдсан', className: 'bg-emerald-100 text-emerald-800' }
   return { label: `Идэвхтэй · ${stock} ширхэг`, className: 'bg-brand/10 text-brand' }
@@ -42,6 +46,16 @@ export default function MyListings() {
     load()
   }, [user.id])
 
+  const markSold = async (product) => {
+    const { error: apiError } = await supabase.from('product_variants').update({ stock: 0 }).eq('product_id', product.id)
+    if (apiError) {
+      toast.error(getErrorMessage(apiError))
+      return
+    }
+    toast.success('«Зарагдсан» гэж тэмдэглэлээ')
+    load()
+  }
+
   const confirmDelete = async () => {
     setBusy(true)
     const { error: apiError } = await supabase.from('products').delete().eq('id', deleting.id)
@@ -66,9 +80,14 @@ export default function MyListings() {
           <h1 className="text-3xl font-bold">Миний зарууд</h1>
           <p className="mt-1 text-sm text-muted">Таны зарж буй хуучин пянз, мерч</p>
         </div>
-        <Link to="/sell" className="btn btn-primary self-start">
-          <FiPlus /> Шинэ зар
-        </Link>
+        <div className="flex gap-2 self-start">
+          <Link to="/messages" className="btn btn-ghost">
+            <FiMessageCircle /> Мессеж
+          </Link>
+          <Link to="/sell" className="btn btn-primary">
+            <FiPlus /> Шинэ зар
+          </Link>
+        </div>
       </div>
 
       {loading ? (
@@ -102,6 +121,11 @@ export default function MyListings() {
                 <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${status.className}`}>{status.label}</span>
                 <p className="w-28 text-right font-semibold">{formatPrice(product.price)}</p>
                 <div className="flex gap-1">
+                  {product.is_active && stockOf(product) > 0 && (
+                    <button type="button" onClick={() => markSold(product)} className="p-2 text-muted hover:text-emerald-700" aria-label="Зарагдсан болгох" title="Зарагдсан болгох">
+                      <FiCheckCircle />
+                    </button>
+                  )}
                   <Link to={`/sell/${product.id}`} className="p-2 text-muted hover:text-cream" aria-label="Засах">
                     <FiEdit2 />
                   </Link>

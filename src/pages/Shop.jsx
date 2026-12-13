@@ -19,7 +19,7 @@ const SORTS = {
   title: { label: 'Нэрээр (А–Я)', column: 'title', ascending: true },
 }
 
-const PRODUCT_SELECT = 'id, title, price, cover_url, type, release_date, created_at, artist:artists(id, name), category:categories(id, name)'
+const PRODUCT_SELECT = 'id, title, price, cover_url, type, condition, grade, artist_name, release_date, created_at, artist:artists(id, name), category:categories(id, name)'
 
 export default function Shop() {
   const [params] = useSearchParams()
@@ -86,7 +86,7 @@ function ShopGrid() {
       setLoading(true)
       setError(null)
 
-      let query = supabase.from('products').select(PRODUCT_SELECT, { count: 'exact' }).eq('is_active', true)
+      let query = supabase.from('products').select(PRODUCT_SELECT, { count: 'exact' }).eq('is_active', true).eq('condition', 'new')
 
       if (q) query = query.ilike('title', `%${q}%`)
       if (type) query = query.eq('type', type)

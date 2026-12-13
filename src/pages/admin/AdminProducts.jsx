@@ -37,7 +37,7 @@ export default function AdminProducts() {
       setError(null)
       let query = supabase
         .from('products')
-        .select('id, title, type, price, cover_url, is_active, artist:artists(name), category:categories(name), product_variants(stock)', { count: 'exact' })
+        .select('id, title, type, price, cover_url, is_active, condition, seller_name, artist_name, artist:artists(name), category:categories(name), product_variants(stock)', { count: 'exact' })
         .order('created_at', { ascending: false })
         .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1)
       if (debounced.trim()) query = query.ilike('title', `%${debounced.trim()}%`)
@@ -143,7 +143,11 @@ export default function AdminProducts() {
                         <CoverImage src={p.cover_url} alt={p.title} className="h-11 w-11 shrink-0 rounded-lg" />
                         <div className="min-w-0">
                           <p className="max-w-56 truncate font-medium">{p.title}</p>
-                          <p className="text-xs text-muted">{p.artist?.name}</p>
+                          <p className="text-xs text-muted">
+                            {p.condition === 'used' && <span className="mr-1.5 rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-900">Хуучин</span>}
+                            {p.artist?.name ?? p.artist_name}
+                            {p.condition === 'used' && p.seller_name ? ` · Зарагч: ${p.seller_name}` : ''}
+                          </p>
                         </div>
                       </div>
                     </td>
@@ -161,7 +165,7 @@ export default function AdminProducts() {
                     </td>
                     <td>
                       <div className="flex justify-end gap-1">
-                        <Link to={`/admin/products/${p.id}`} className="p-2 text-muted hover:text-cream" aria-label="Засах">
+                        <Link to={p.condition === 'used' ? `/sell/${p.id}` : `/admin/products/${p.id}`} className="p-2 text-muted hover:text-cream" aria-label="Засах">
                           <FiEdit2 />
                         </Link>
                         <button type="button" onClick={() => setDeleting(p)} className="p-2 text-muted hover:text-red-600" aria-label="Устгах">

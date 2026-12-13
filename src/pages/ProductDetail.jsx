@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { FiMinus, FiPlus, FiShoppingBag } from 'react-icons/fi'
+import { FiEdit2, FiMinus, FiPlus, FiShoppingBag } from 'react-icons/fi'
 import { supabase } from '../lib/supabase'
-import { formatPrice, getErrorMessage, variantLabel, variantPrice } from '../lib/format'
+import { artistName, formatPrice, getErrorMessage, GRADE_LABELS, variantLabel, variantPrice } from '../lib/format'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import TrackList from '../components/product/TrackList'
@@ -115,12 +115,25 @@ export default function ProductDetail() {
   }
 
 
+  const isUsed = product.condition === 'used'
+  const isOwnListing = Boolean(user && product.seller_id === user.id)
+
   return (
     <div className="container-page py-10">
       <nav className="mb-6 text-sm text-muted">
-        <Link to="/shop" className="hover:text-cream">Дэлгүүр</Link>
-        <span className="mx-2">/</span>
-        <Link to={`/shop?category=${product.category?.id}`} className="hover:text-cream">{product.category?.name}</Link>
+        {isUsed ? (
+          <>
+            <Link to="/used" className="hover:text-cream">Хуучин бараа</Link>
+            <span className="mx-2">/</span>
+            <Link to={`/used?type=${product.type}`} className="hover:text-cream">{product.type === 'album' ? 'Хуучин пянз' : 'Хуучин мерч'}</Link>
+          </>
+        ) : (
+          <>
+            <Link to="/shop" className="hover:text-cream">Дэлгүүр</Link>
+            <span className="mx-2">/</span>
+            <Link to={`/shop?category=${product.category?.id}`} className="hover:text-cream">{product.category?.name}</Link>
+          </>
+        )}
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-2">
@@ -145,10 +158,22 @@ export default function ProductDetail() {
         </div>
 
         <div>
-          <Link to={`/artists/${product.artist?.id}`} className="text-sm font-semibold uppercase tracking-wider text-soft hover:underline">
-            {product.artist?.name}
-          </Link>
+          {product.artist ? (
+            <Link to={`/artists/${product.artist.id}`} className="text-sm font-semibold uppercase tracking-wider text-soft hover:underline">
+              {product.artist.name}
+            </Link>
+          ) : (
+            <p className="text-sm font-semibold uppercase tracking-wider text-soft">{artistName(product)}</p>
+          )}
           <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">{product.title}</h1>
+          {isUsed && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+              <span className="rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-900">
+                Хуучин{product.grade ? ` · ${GRADE_LABELS[product.grade]}` : ''}
+              </span>
+              {product.seller_name && <span className="text-muted">Зарагч: {product.seller_name}</span>}
+            </div>
+          )}
           <p className="mt-4 text-2xl font-bold">{formatPrice(selected ? variantPrice(selected, product) : product.price)}</p>
 
           {variants.length === 0 ? (
@@ -189,6 +214,14 @@ export default function ProductDetail() {
             </div>
           )}
 
+          {isOwnListing ? (
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <p className="text-sm text-muted">Энэ бол таны зар.</p>
+              <Link to={`/sell/${product.id}`} className="btn btn-ghost">
+                <FiEdit2 /> Зар засах
+              </Link>
+            </div>
+          ) : (
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <div className="flex items-center rounded-full border border-line">
               <button type="button" className="p-3 text-muted hover:text-cream disabled:opacity-40" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Хасах">
@@ -209,10 +242,17 @@ export default function ProductDetail() {
               Сагсанд нэмэх
             </button>
           </div>
+          )}
+
+          {isUsed && (
+            <p className="mt-4 text-xs text-muted">
+              Хуучин барааг Хөвөөгөөр дамжуулан худалдан авна. Төлбөр болон хүргэлтийг Хөвөө зохион байгуулна.
+            </p>
+          )}
 
           {product.description && (
             <div className="mt-10">
-              <h3 className="mb-2 text-sm font-semibold">Тайлбар</h3>
+              <h3 className="mb-2 text-sm font-semibold">{isUsed ? 'Барааны байдал, тайлбар' : 'Тайлбар'}</h3>
               <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{product.description}</p>
             </div>
           )}

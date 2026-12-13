@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { FiLogOut, FiMenu, FiPackage, FiSettings, FiShoppingBag, FiUser, FiX } from 'react-icons/fi'
+import { FiLogOut, FiMenu, FiPackage, FiSettings, FiShoppingBag, FiTag, FiUser, FiX } from 'react-icons/fi'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import Logo from '../ui/Logo'
@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { to: '/shop', label: 'Дэлгүүр' },
   { to: '/shop?type=album', label: 'Пянз' },
   { to: '/shop?type=merch', label: 'Мерч' },
+  { to: '/used', label: 'Хуучин' },
   { to: '/artists', label: 'Уран бүтээлчид' },
 ]
 
@@ -19,6 +20,7 @@ function navClass({ isActive }) {
 function isLinkActive(link, location) {
   const [path, query = ''] = link.to.split('?')
   if (location.pathname !== path) return false
+  if (path === '/used') return true
   const type = new URLSearchParams(location.search).get('type') ?? ''
   return type === (new URLSearchParams(query).get('type') ?? '')
 }
@@ -69,6 +71,9 @@ export default function Navbar() {
                   <FiSettings className="h-5 w-5" />
                 </Link>
               )}
+              <Link to="/my-listings" className="rounded-full p-2 text-muted hover:text-cream" title="Миний зарууд" aria-label="Миний зарууд">
+                <FiTag className="h-5 w-5" />
+              </Link>
               <Link to="/orders" className="rounded-full p-2 text-muted hover:text-cream" title="Захиалгууд">
                 <FiPackage className="h-5 w-5" />
               </Link>
@@ -111,6 +116,7 @@ export default function Navbar() {
               <>
                 {isAdmin && <NavLink to="/admin" className={navClass}>Админ самбар</NavLink>}
                 <NavLink to="/orders" className={navClass}>Миний захиалгууд</NavLink>
+                <NavLink to="/my-listings" className={navClass}>Миний зарууд</NavLink>
                 <NavLink to="/profile" className={navClass}>Профайл</NavLink>
                 <button type="button" onClick={handleSignOut} className="text-left text-sm font-medium text-muted hover:text-cream">
                   Гарах

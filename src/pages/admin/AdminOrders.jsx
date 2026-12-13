@@ -6,15 +6,11 @@ import { formatDate, formatPrice, getErrorMessage, ORDER_STATUS } from '../../li
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Pagination from '../../components/ui/Pagination'
 import StatusBadge from '../../components/ui/StatusBadge'
+import OrderTimeline from '../../components/order/OrderTimeline'
 import { PageSpinner } from '../../components/ui/Spinner'
 import { EmptyState, ErrorState } from '../../components/ui/States'
 
 const PAGE_SIZE = 15
-
-const NEXT_STATUS = {
-  paid: { status: 'shipped', label: 'Илгээсэн болгох' },
-  shipped: { status: 'delivered', label: 'Хүргэгдсэн болгох' },
-}
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState([])
@@ -26,6 +22,7 @@ export default function AdminOrders() {
   const [reloadKey, setReloadKey] = useState(0)
   const [expanded, setExpanded] = useState(null)
   const [cancelling, setCancelling] = useState(null)
+  const [delivering, setDelivering] = useState(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -60,15 +57,17 @@ export default function AdminOrders() {
     }
   }, [status, page, reloadKey])
 
-  const advance = async (order) => {
-    const next = NEXT_STATUS[order.status]
-    const { error: apiError } = await supabase.from('orders').update({ status: next.status }).eq('id', order.id)
+  const confirmDelivered = async () => {
+    setBusy(true)
+    const { error: apiError } = await supabase.rpc('mark_order_delivered', { p_order_id: delivering.id })
+    setBusy(false)
     if (apiError) {
       toast.error(getErrorMessage(apiError))
       return
     }
-    toast.success('Төлөв шинэчлэгдлээ')
-    setOrders((list) => list.map((o) => (o.id === order.id ? { ...o, status: next.status } : o)))
+    toast.success('Захиалга хүргэгдсэн боллоо')
+    setDelivering(null)
+    setReloadKey((k) => k + 1)
   }
 
   const confirmCancel = async () => {
@@ -139,9 +138,12 @@ export default function AdminOrders() {
                       <td><StatusBadge status={order.status} /></td>
                       <td>
                         <div className="flex justify-end gap-2">
-                          {NEXT_STATUS[order.status] && (
-                            <button type="button" className="btn btn-ghost btn-sm whitespace-nowrap" onClick={() => advance(order)}>
-                              {NEXT_STATUS[order.status].label}
+                          {order.status === 'pending' && (
+                            <span className="self-center whitespace-nowrap text-xs text-muted">Төлбөр хүлээж байна</span>
+                          )}
+                          {order.status === 'paid' && (
+                            <button type="button" className="btn btn-primary btn-sm whitespace-nowrap" onClick={() => setDelivering(order)}>
+                              Хүргэгдсэн болгох
                             </button>
                           )}
                           {['pending', 'paid'].includes(order.status) && (
@@ -155,6 +157,9 @@ export default function AdminOrders() {
                     {expanded === order.id && (
                       <tr>
                         <td colSpan={6} className="bg-elevated/50">
+                          <div className="py-3">
+                            <OrderTimeline order={order} />
+                          </div>
                           <div className="grid gap-4 py-2 sm:grid-cols-2">
                             <ul className="space-y-1.5 text-sm">
                               {order.order_items.map((item) => (
@@ -186,6 +191,17 @@ export default function AdminOrders() {
           <Pagination page={page} totalPages={Math.ceil(total / PAGE_SIZE)} onChange={setPage} />
         </>
       )}
+
+      <ConfirmDialog
+        open={Boolean(delivering)}
+        title="Хүргэгдсэн болгох уу?"
+        message="Хэрэглэгч барааг гардаж авсан бол баталгаажуулна уу. Хүргэгдсэн захиалгыг буцаах болон цуцлах боломжгүй."
+        confirmText="Хүргэгдсэн"
+        danger={false}
+        loading={busy}
+        onConfirm={confirmDelivered}
+        onCancel={() => setDelivering(null)}
+      />
 
       <ConfirmDialog
         open={Boolean(cancelling)}

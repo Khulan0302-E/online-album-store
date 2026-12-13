@@ -22,7 +22,7 @@ export default function AdminLayout() {
     <div className="min-h-screen lg:flex">
       <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between px-4 py-4 lg:px-5 lg:py-6">
-          <Logo to="/admin" />
+          <Logo />
           <span className="rounded-full bg-brand/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-soft">
             Админ
           </span>

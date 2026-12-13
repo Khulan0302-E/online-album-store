@@ -13,6 +13,9 @@ import Checkout from './pages/Checkout'
 import Orders from './pages/Orders'
 import OrderDetail from './pages/OrderDetail'
 import Profile from './pages/Profile'
+import UsedShop from './pages/UsedShop'
+import SellForm from './pages/SellForm'
+import MyListings from './pages/MyListings'
 import NotFound from './pages/NotFound'
 
 import Login from './pages/auth/Login'
@@ -37,6 +40,7 @@ export default function App() {
         <Route path="products/:id" element={<ProductDetail />} />
         <Route path="artists" element={<Artists />} />
         <Route path="artists/:id" element={<ArtistDetail />} />
+        <Route path="used" element={<UsedShop />} />
 
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
@@ -49,6 +53,9 @@ export default function App() {
           <Route path="orders" element={<Orders />} />
           <Route path="orders/:id" element={<OrderDetail />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="sell" element={<SellForm />} />
+          <Route path="sell/:id" element={<SellForm />} />
+          <Route path="my-listings" element={<MyListings />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

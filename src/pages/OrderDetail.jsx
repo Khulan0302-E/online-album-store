@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import { formatDate, formatPrice, getErrorMessage } from '../lib/format'
 import StatusBadge from '../components/ui/StatusBadge'
 import PaymentPanel from '../components/order/PaymentPanel'
+import OrderTimeline from '../components/order/OrderTimeline'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import { PageSpinner } from '../components/ui/Spinner'
 import { EmptyState, ErrorState } from '../components/ui/States'
@@ -78,6 +79,10 @@ export default function OrderDetail() {
         <span className="text-sm text-muted">{formatDate(order.created_at)}</span>
       </div>
 
+      <div className="card mb-8 p-6">
+        <OrderTimeline order={order} />
+      </div>
+
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <div className="card overflow-x-auto">
@@ -131,7 +136,9 @@ export default function OrderDetail() {
             </>
           )}
 
-          {order.paid_at && <p className="mt-4 text-sm text-muted">Төлсөн: {formatDate(order.paid_at)}</p>}
+          {order.status === 'paid' && (
+            <p className="mt-4 text-sm text-muted">Төлбөр баталгаажсан. Бараагаа хүлээн авмагц төлөв «Хүргэгдсэн» болно.</p>
+          )}
         </aside>
       </div>
 

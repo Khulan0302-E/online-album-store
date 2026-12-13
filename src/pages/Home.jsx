@@ -8,7 +8,7 @@ import CoverImage from '../components/ui/CoverImage'
 import DiscCascadeCarousel from '../components/product/DiscCascadeCarousel'
 import { EmptyState, ErrorState } from '../components/ui/States'
 
-const PRODUCT_SELECT = 'id, title, price, cover_url, type, artist:artists(id, name), category:categories(id, name)'
+const PRODUCT_SELECT = 'id, title, price, cover_url, type, condition, grade, artist_name, artist:artists(id, name), category:categories(id, name)'
 
 function toDiscItem(record) {
   const seconds = record.tracks.reduce((sum, t) => sum + (t.duration_sec ?? 0), 0)
@@ -36,6 +36,7 @@ function FeaturedRecords() {
       .from('products')
       .select('id, title, price, cover_url, artist:artists(name), tracks(duration_sec)')
       .eq('type', 'album')
+      .eq('condition', 'new')
       .eq('is_active', true)
       .order('created_at', { ascending: false })
       .limit(10)
@@ -88,7 +89,7 @@ export default function Home() {
     setLoading(true)
     setError(null)
     const [productsRes, artistsRes, categoriesRes] = await Promise.all([
-      supabase.from('products').select(PRODUCT_SELECT).eq('is_active', true).order('created_at', { ascending: false }).limit(8),
+      supabase.from('products').select(PRODUCT_SELECT).eq('is_active', true).eq('condition', 'new').order('created_at', { ascending: false }).limit(8),
       supabase.from('artists').select('id, name, image_url').order('created_at', { ascending: false }).limit(6),
       supabase.from('categories').select('id, name, type').order('name'),
     ])

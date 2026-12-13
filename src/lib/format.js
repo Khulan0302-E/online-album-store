@@ -27,6 +27,16 @@ export function variantLabel(variant) {
   return parts.length ? parts.join(' · ') : 'Стандарт'
 }
 
+export const GRADE_LABELS = {
+  like_new: 'Шинэвтэр',
+  good: 'Сайн',
+  fair: 'Дунд',
+}
+
+export function artistName(product) {
+  return product.artist?.name ?? product.artist_name ?? ''
+}
+
 export function variantPrice(variant, product) {
   return Number(variant.price_override ?? product.price)
 }
@@ -34,7 +44,6 @@ export function variantPrice(variant, product) {
 export const ORDER_STATUS = {
   pending: { label: 'Хүлээгдэж буй', className: 'bg-amber-100 text-amber-800' },
   paid: { label: 'Төлөгдсөн', className: 'bg-emerald-100 text-emerald-800' },
-  shipped: { label: 'Илгээсэн', className: 'bg-sky-100 text-sky-800' },
   delivered: { label: 'Хүргэгдсэн', className: 'bg-brand/10 text-brand' },
   cancelled: { label: 'Цуцлагдсан', className: 'bg-red-100 text-red-700' },
 }

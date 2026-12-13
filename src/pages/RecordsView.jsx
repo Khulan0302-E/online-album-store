@@ -81,7 +81,7 @@ export default function RecordsView() {
     async function load() {
       setLoading(true)
       setError(null)
-      let query = supabase.from('products').select(RECORD_SELECT).eq('is_active', true).eq('type', 'album')
+      let query = supabase.from('products').select(RECORD_SELECT).eq('is_active', true).eq('condition', 'new').eq('type', 'album')
       if (q) query = query.ilike('title', `%${q}%`)
       if (min) query = query.gte('price', min)
       if (max) query = query.lte('price', max)

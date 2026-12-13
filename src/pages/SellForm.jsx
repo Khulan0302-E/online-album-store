@@ -25,12 +25,6 @@ const EMPTY = {
   cover_url: '',
 }
 
-const GRADE_HINTS = {
-  like_new: 'Бараг хэрэглээгүй, зураасгүй',
-  good: 'Хэрэглэсэн ч сайн тоглодог, бага зэргийн ул мөртэй',
-  fair: 'Илт элэгдэлтэй, гэхдээ ажилладаг',
-}
-
 export default function SellForm() {
   const { id } = useParams()
   const isEdit = Boolean(id)
@@ -282,7 +276,7 @@ export default function SellForm() {
             {Object.entries(GRADE_LABELS).map(([key, label]) => (
               <label
                 key={key}
-                className={`flex cursor-pointer flex-col gap-1 rounded-xl border p-4 transition ${
+                className={`flex cursor-pointer items-center rounded-xl border p-4 transition ${
                   form.grade === key ? 'border-brand bg-brand/5' : 'border-line hover:border-soft'
                 }`}
               >
@@ -290,7 +284,6 @@ export default function SellForm() {
                   <input type="radio" name="grade" value={key} checked={form.grade === key} onChange={set('grade')} className="accent-[#1f4e8c]" />
                   {label}
                 </span>
-                <span className="text-xs text-muted">{GRADE_HINTS[key]}</span>
               </label>
             ))}
           </div>

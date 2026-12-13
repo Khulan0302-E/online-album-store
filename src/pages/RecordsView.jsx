@@ -10,7 +10,6 @@ import useDebounce from '../hooks/useDebounce'
 import CoverflowCarousel from '../components/product/CoverflowCarousel'
 import Spinner, { PageSpinner } from '../components/ui/Spinner'
 import { EmptyState, ErrorState } from '../components/ui/States'
-import ShopTypeTabs from '../components/product/ShopTypeTabs'
 
 const SORTS = {
   newest: { label: 'Шинэ', column: 'created_at', ascending: false },
@@ -145,11 +144,7 @@ export default function RecordsView() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(31,78,140,0.12),transparent)]" />
 
       <div className="container-page relative py-10">
-        <div className="flex justify-center">
-          <ShopTypeTabs active="album" />
-        </div>
-
-        <header className="mt-8 text-center">
+        <header className="text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-soft">Хөвөө Records</p>
           <h1 className="mt-2 text-4xl font-extrabold sm:text-5xl">Пянзны цуглуулга</h1>
           <p className="mt-2 text-sm text-muted">{loading ? 'Ачаалж байна…' : `${records.length} пянз`}</p>

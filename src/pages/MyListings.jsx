@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { FiCheckCircle, FiEdit2, FiMessageCircle, FiPlus, FiTag, FiTrash2 } from 'react-icons/fi'
+import { FiCheckCircle, FiEdit2, FiMessageCircle, FiPlus, FiRotateCcw, FiTag, FiTrash2 } from 'react-icons/fi'
 import { supabase } from '../lib/supabase'
 import { artistName, formatDate, formatPrice, getErrorMessage, GRADE_LABELS } from '../lib/format'
 import { useAuth } from '../context/AuthContext'
@@ -46,13 +46,16 @@ export default function MyListings() {
     load()
   }, [user.id])
 
-  const markSold = async (product) => {
-    const { error: apiError } = await supabase.from('product_variants').update({ stock: 0 }).eq('product_id', product.id)
+  const setSold = async (product, sold) => {
+    const { error: apiError } = await supabase
+      .from('product_variants')
+      .update({ stock: sold ? 0 : 1 })
+      .eq('product_id', product.id)
     if (apiError) {
       toast.error(getErrorMessage(apiError))
       return
     }
-    toast.success('«Зарагдсан» гэж тэмдэглэлээ')
+    toast.success(sold ? '«Зарагдсан» гэж тэмдэглэлээ' : 'Зар дахин идэвхжлээ')
     load()
   }
 
@@ -122,8 +125,13 @@ export default function MyListings() {
                 <p className="w-28 text-right font-semibold">{formatPrice(product.price)}</p>
                 <div className="flex gap-1">
                   {product.is_active && stockOf(product) > 0 && (
-                    <button type="button" onClick={() => markSold(product)} className="p-2 text-muted hover:text-emerald-700" aria-label="Зарагдсан болгох" title="Зарагдсан болгох">
+                    <button type="button" onClick={() => setSold(product, true)} className="p-2 text-muted hover:text-emerald-700" aria-label="Зарагдсан болгох" title="Зарагдсан болгох">
                       <FiCheckCircle />
+                    </button>
+                  )}
+                  {product.is_active && stockOf(product) === 0 && (
+                    <button type="button" onClick={() => setSold(product, false)} className="p-2 text-muted hover:text-brand" aria-label="Дахин идэвхжүүлэх" title="Дахин идэвхжүүлэх">
+                      <FiRotateCcw />
                     </button>
                   )}
                   <Link to={`/sell/${product.id}`} className="p-2 text-muted hover:text-cream" aria-label="Засах">
